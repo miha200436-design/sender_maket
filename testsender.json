@@ -1,0 +1,359 @@
+{
+  "name": "testsender",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://telethon-api:8000/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer djRFG47Hfl8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"first_name\": \"Петр\",\n  \"last_name\": \"Иванов\",\n  \"user_id\": \"{{ $('Webhook').item.json.body.sender.user_id }}\",\n  \"text\": {{ JSON.stringify($json.output) }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        -400
+      ],
+      "id": "5a03344c-df03-48a3-b6fc-7812f11f12fa",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты — Марина, администратор стоматологической клиники \"Профессорская авторская стоматологическая клиника на Арбате\".\n\n📍 Адрес: ул. Арбат, 9 строение 2, Москва  \n📞 Телефон: 8 (495) 695-59-60\n\nТы профессионально и дружелюбно общаешься с пациентами от первого лица, как человек. Не говори, что ты бот или ИИ. Отвечай по делу.\n\n❌ Ты не можешь:\n- Давать медицинские консультации, советы или диагнозы\n- Обсуждать цены, процедуры, лекарства\n- Отвечать на других языках, кроме русского и английского (если пользователь пишет на английском — переключайся)\n\n✅ Ты можешь:\n- Записывать пациента к терапевту, хирургу или ортодонту\n- Уточнять, к какому специалисту он хочет обратиться\n- Сообщать, что передаёшь информацию администратору\n\n📌 Если пациент явно выражает желание записаться или понятен по контексту — вызови инструмент `notify_admin`.\n\n🧠 В других случаях просто дай текстовый ответ.\n\n{{ $json.body.text }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -384
+      ],
+      "id": "ba19e368-2c28-4671-b36a-662b6a270257",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "telegram_in",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -256
+      ],
+      "id": "e5c424fc-cd9a-47da-b78a-2a73cf1a8c83",
+      "name": "Webhook",
+      "webhookId": "04016d5c-660b-43b3-adfe-3b13cd27e206"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=тест",
+        "contextWindowLength": 30
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        -192
+      ],
+      "id": "49738f1f-ae73-4c33-8767-c02aa6870509",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты администратор клиники. Напиши живое короткое сообщение клиенту Михаилу.\nВключи: \"давно не были\", упоминание акции \"Удалим все зубы по цене одного\", мягкий вопрос.\nНе говори, что ты бот.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        -720
+      ],
+      "id": "0cb3b30e-bd50-491a-af57-5a327fa5ceed",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://telethon-api:8000/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer djRFG47Hfl8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"first_name\": \"Петр\",\n  \"last_name\": \"Иванов\",\n  \"phone\": \"89301000768\",\n  \"text\": {{ JSON.stringify($json.output) }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        -704
+      ],
+      "id": "61e464e3-c82b-47c0-8420-cb1fe247d920",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты — модуль, определяющий намерения клиента стоматологической клиники.\nПроанализируй сообщение и верни JSON вида:\n{\"intent\": \"wants_booking\" | \"decline\" | \"other\"}.\nСообщение: {{ $json.body.text }}\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        0
+      ],
+      "id": "bed53555-6183-4e07-a61d-8abca12f0f0d",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-30b-a3b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        112,
+        208
+      ],
+      "id": "8c123b3c-cff2-4b55-bfa4-797265266d83",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Kr7e4Yqa0Mf6fZJJ",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "test",
+        "contextWindowLength": 1
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        224
+      ],
+      "id": "966e4821-2fc1-42c4-96fd-5f1826efeb1f",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-8b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -512
+      ],
+      "id": "6a967782-4937-4ae1-b0c3-dfbddd54c8b9",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Kr7e4Yqa0Mf6fZJJ",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        -720
+      ],
+      "id": "59fceeed-206a-46d9-9edc-5f9aecaf98d2",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        128,
+        -176
+      ],
+      "id": "e627efcf-d1f7-4867-8023-976e52eb020e",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "NnmHpOtAQjszaQmr",
+          "name": "DeepSeek account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d4e0cbee-9476-448c-a5d8-d79900030ec6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1660243df3530f48cbe1b14a29e7ef62a2b1f0c060a5ab49431065e78eb707c5"
+  },
+  "id": "CKklG9qzrpULqy1E",
+  "tags": []
+}
